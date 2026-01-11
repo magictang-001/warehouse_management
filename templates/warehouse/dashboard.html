@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}仓库人员仪表板 - 仓库管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="bi bi-speedometer2"></i> 仓库人员仪表板
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="card-title">产品种类</h4>
+                        <h2>{{ stats.total_products }}</h2>
+                    </div>
+                    <div>
+                        <i class="bi bi-box-seam fs-1"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a class="small text-white stretched-link" href="{{ url_for('warehouse.inventory') }}">查看详情</a>
+                <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card bg-danger text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="card-title">库存预警</h4>
+                        <h2>{{ stats.low_stock_count }}</h2>
+                    </div>
+                    <div>
+                        <i class="bi bi-exclamation-triangle fs-1"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a class="small text-white stretched-link" href="{{ url_for('warehouse.alerts') }}">立即处理</a>
+                <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-12 mb-4">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="card-title">今日操作</h4>
+                        <h2>{{ stats.today_transactions }}</h2>
+                    </div>
+                    <div>
+                        <i class="bi bi-arrow-left-right fs-1"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a class="small text-white stretched-link" href="{{ url_for('warehouse.history') }}">查看历史</a>
+                <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0"><i class="bi bi-clock-history"></i> 最近操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>产品</th>
+                                <th>类型</th>
+                                <th>数量</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tx in stats.recent_transactions %}
+                            <tr>
+                                <td>{{ tx.created_at.strftime('%m-%d %H:%M') }}</td>
+                                <td>{{ tx.product.name }}</td>
+                                <td>
+                                    {% if tx.type == 'inbound' %}<span class="badge bg-success">入库</span>
+                                    {% elif tx.type == 'outbound' %}<span class="badge bg-primary">出库</span>
+                                    {% elif tx.type == 'damage' %}<span class="badge bg-danger">报损</span>
+                                    {% elif tx.type == 'return' %}<span class="badge bg-info text-dark">退货</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ tx.quantity }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">暂无操作记录</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0"><i class="bi bi-lightning"></i> 快速入口</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('warehouse.add_product') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-lg"></i> 添加新产品
+                    </a>
+                    <a href="{{ url_for('warehouse.inventory') }}" class="btn btn-outline-success">
+                        <i class="bi bi-box-seam"></i> 库存列表
+                    </a>
+                    <a href="{{ url_for('warehouse.history') }}" class="btn btn-outline-info">
+                        <i class="bi bi-clock-history"></i> 操作历史
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

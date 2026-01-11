@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}库存操作 - 仓库管理系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0"><i class="bi bi-arrow-left-right"></i> 库存操作</h4>
+            </div>
+            <div class="card-body">
+                {% if product %}
+                <div class="alert alert-info">
+                    <h5 class="alert-heading">{{ product.name }}</h5>
+                    <p class="mb-0">当前库存: <strong>{{ product.quantity }}</strong> | SKU: {{ product.sku }}</p>
+                </div>
+                {% endif %}
+                
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    <input type="hidden" name="product_id" value="{{ product.id if product else '' }}">
+                    
+                    <div class="mb-3">
+                        {{ form.type.label(class="form-label") }}
+                        {{ form.type(class="form-select" + (" is-invalid" if form.type.errors else "")) }}
+                        {% if form.type.errors %}
+                            <div class="invalid-feedback">{% for error in form.type.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.quantity.label(class="form-label") }}
+                        {{ form.quantity(class="form-control" + (" is-invalid" if form.quantity.errors else "")) }}
+                        {% if form.quantity.errors %}
+                            <div class="invalid-feedback">{% for error in form.quantity.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.remark.label(class="form-label") }}
+                        {{ form.remark(class="form-control" + (" is-invalid" if form.remark.errors else "")) }}
+                        {% if form.remark.errors %}
+                            <div class="invalid-feedback">{% for error in form.remark.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        {{ form.submit(class="btn btn-primary btn-lg") }}
+                        <a href="{{ url_for('warehouse.inventory') }}" class="btn btn-outline-secondary">返回库存列表</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

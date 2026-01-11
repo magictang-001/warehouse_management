@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}库存管理 - 仓库管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="bi bi-box-seam"></i> 库存管理
+            </h1>
+            <div>
+                <a href="{{ url_for('warehouse.alerts') }}" class="btn btn-outline-warning me-2">
+                    <i class="bi bi-exclamation-triangle"></i> 库存预警
+                </a>
+                <a href="{{ url_for('warehouse.add_product') }}" class="btn btn-success">
+                    <i class="bi bi-plus-lg"></i> 添加新产品
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-12">
+        <form method="GET" class="row g-3">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" class="form-control" name="search" placeholder="搜索产品名称或SKU" value="{{ search }}">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> 搜索
+                    </button>
+                    <a href="{{ url_for('warehouse.inventory') }}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-clockwise"></i> 重置
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>SKU</th>
+                                <th>产品名称</th>
+                                <th>单价</th>
+                                <th>当前库存</th>
+                                <th>预警阈值</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products.items %}
+                            <tr>
+                                <td><code>{{ product.sku }}</code></td>
+                                <td>{{ product.name }}</td>
+                                <td>￥{{ "%.2f"|format(product.price) }}</td>
+                                <td>
+                                    <span class="badge {{ 'bg-danger' if product.quantity <= product.min_stock else 'bg-success' }} fs-6">
+                                        {{ product.quantity }}
+                                    </span>
+                                </td>
+                                <td>{{ product.min_stock }}</td>
+                                <td>
+                                    {% if product.quantity <= 0 %}
+                                        <span class="text-danger"><i class="bi bi-x-circle-fill"></i> 缺货</span>
+                                    {% elif product.quantity <= product.min_stock %}
+                                        <span class="text-warning"><i class="bi bi-exclamation-triangle-fill"></i> 低库存</span>
+                                    {% else %}
+                                        <span class="text-success"><i class="bi bi-check-circle-fill"></i> 充足</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('warehouse.transaction', product_id=product.id) }}" class="btn btn-primary" title="库存操作">
+                                            <i class="bi bi-arrow-left-right"></i> 操作
+                                        </a>
+                                        <a href="{{ url_for('warehouse.edit_product', product_id=product.id) }}" class="btn btn-outline-secondary" title="编辑">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox fs-2 d-block mb-2"></i> 暂无产品数据
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if products.pages > 1 %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% for page_num in products.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                            {% if page_num %}
+                                <li class="page-item {{ 'active' if page_num == products.page else '' }}">
+                                    <a class="page-link" href="{{ url_for('warehouse.inventory', page=page_num, search=search) }}">{{ page_num }}</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

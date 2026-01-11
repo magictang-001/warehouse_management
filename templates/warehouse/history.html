@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}库存记录 - 仓库管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="bi bi-clock-history"></i> 库存操作记录
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>时间</th>
+                                <th>操作员</th>
+                                <th>产品名称</th>
+                                <th>操作类型</th>
+                                <th>数量</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tx in transactions.items %}
+                            <tr>
+                                <td>{{ tx.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                <td>{{ tx.user.username }}</td>
+                                <td>{{ tx.product.name }}</td>
+                                <td>
+                                    {% if tx.type == 'inbound' %}
+                                        <span class="badge bg-success">入库</span>
+                                    {% elif tx.type == 'outbound' %}
+                                        <span class="badge bg-primary">出库</span>
+                                    {% elif tx.type == 'damage' %}
+                                        <span class="badge bg-danger">报损</span>
+                                    {% elif tx.type == 'return' %}
+                                        <span class="badge bg-info text-dark">退货</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ tx.quantity }}</td>
+                                <td class="text-muted small">{{ tx.remark or '-' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox fs-2 d-block mb-2"></i> 暂无操作记录
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if transactions.pages > 1 %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% for page_num in transactions.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                            {% if page_num %}
+                                <li class="page-item {{ 'active' if page_num == transactions.page else '' }}">
+                                    <a class="page-link" href="{{ url_for('warehouse.history', page=page_num) }}">{{ page_num }}</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
